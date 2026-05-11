@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Rapport Financier - Église Adventiste</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        .report-info {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+        .btn-success {
+            background-color: #27ae60;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        th {
+            background-color: #34495e;
+            color: white;
+        }
+        .summary {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        .summary-item:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Rapport Financier - {{ report_type|upper }}</h1>
+        
+        <div class="report-info">
+            <p><strong>Période:</strong> du {{ start_date }} au {{ end_date }}</p>
+            <p><strong>Généré le:</strong> {{ generated_at|date:"d/m/Y à H:i" }}</p>
+            <a href="{% url 'dashboard' %}" class="btn">⬅ Retour</a>
+            <a href="?start_date={{ start_date }}&end_date={{ end_date }}&format=pdf" class="btn btn-success">📄 Télécharger PDF</a>
+        </div>
+        
+        <h2>Résumé par Catégorie</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Catégorie</th>
+                    <th>Nombre de transactions</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in categories_summary %}
+                <tr>
+                    <td>{{ item.category.name }}</td>
+                    <td>{{ item.count }}</td>
+                    <td>{{ item.total|floatformat:2 }} €</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" style="text-align: center;">Aucune donnée pour cette période</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <h2>Détail des Transactions</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Catégorie</th>
+                    <th>Donateur</th>
+                    <th>Montant</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in transactions %}
+                <tr>
+                    <td>{{ transaction.date }}</td>
+                    <td>{{ transaction.get_transaction_type_display }}</td>
+                    <td>{{ transaction.category.name }}</td>
+                    <td>{{ transaction.donor_name|default:"-" }}</td>
+                    <td>{{ transaction.amount|floatformat:2 }} €</td>
+                    <td>{{ transaction.description|truncatechars:30 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center;">Aucune transaction</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div class="summary">
+            <h2>Sommaire</h2>
+            <div class="summary-item">
+                <span>Total Entrées:</span>
+                <span style="color: #27ae60;">{{ total_income|floatformat:2 }} €</span>
+            </div>
+            <div class="summary-item">
+                <span>Total Sorties:</span>
+                <span style="color: #e74c3c;">{{ total_expense|floatformat:2 }} €</span>
+            </div>
+            <div class="summary-item">
+                <span>Solde:</span>
+                <span style="color: #3498db;">{{ total_income|add:"-"|add:total_expense|floatformat:2 }} €</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

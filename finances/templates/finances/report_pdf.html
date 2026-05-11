@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Rapport PDF - Église Adventiste</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #2c3e50;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        h1 {
+            color: #2c3e50;
+            margin: 0;
+            font-size: 24px;
+        }
+        .report-info {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #34495e;
+            color: white;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .summary {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #ddd;
+        }
+        .summary-item:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 10px;
+            color: #7f8c8d;
+            border-top: 1px solid #ddd;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏛️ Église Adventiste du Septième Jour</h1>
+        <p>Rapport Financier {{ report_type|upper }}</p>
+    </div>
+    
+    <div class="report-info">
+        <p><strong>Période:</strong> du {{ start_date }} au {{ end_date }}</p>
+        <p><strong>Généré le:</strong> {{ generated_at|date:"d/m/Y à H:i" }}</p>
+    </div>
+    
+    <h2>Résumé par Catégorie</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Catégorie</th>
+                <th>Transactions</th>
+                <th>Montant Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in categories_summary %}
+            <tr>
+                <td>{{ item.category.name }}</td>
+                <td>{{ item.count }}</td>
+                <td>{{ item.total|floatformat:2 }} €</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3" style="text-align: center;">Aucune donnée pour cette période</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <h2>Détail des Transactions</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Catégorie</th>
+                <th>Donateur</th>
+                <th>Montant</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for transaction in transactions %}
+            <tr>
+                <td>{{ transaction.date }}</td>
+                <td>{{ transaction.get_transaction_type_display }}</td>
+                <td>{{ transaction.category.name }}</td>
+                <td>{{ transaction.donor_name|default:"-" }}</td>
+                <td>{{ transaction.amount|floatformat:2 }} €</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center;">Aucune transaction</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div class="summary">
+        <h2>Sommaire Financier</h2>
+        <div class="summary-item">
+            <span>Total Entrées:</span>
+            <span>{{ total_income|floatformat:2 }} €</span>
+        </div>
+        <div class="summary-item">
+            <span>Total Sorties:</span>
+            <span>{{ total_expense|floatformat:2 }} €</span>
+        </div>
+        <div class="summary-item">
+            <span>Solde:</span>
+            <span>{{ total_income|add:"-"|add:total_expense|floatformat:2 }} €</span>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>Document généré automatiquement par le système de gestion financière</p>
+        <p>Église Adventiste du Septième Jour - {{ generated_at|date:"Y" }}</p>
+    </div>
+</body>
+</html>
